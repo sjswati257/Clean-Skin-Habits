@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calm Skin: urge timer and tracker</title>
+<meta name="theme-color" content="#2C7D77">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calm Skin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232C7D77'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23D3E8E3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+<style>
+:root{--bg:#EDF3F1;--surf:#FFFFFF;--ink:#1D3739;--mute:#5B7274;--acc:#2C7D77;--acc-ink:#FFFFFF;--soft:#D3E8E3;--warn:#C98A3E;--line:#D5E2DF;--ring:#9FD1C8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101A1B;--surf:#182627;--ink:#E2EFEC;--mute:#93AEAB;--acc:#5DB8AD;--acc-ink:#0D1B1C;--soft:#223738;--warn:#E0A55C;--line:#294042;--ring:#3E8C84;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101A1B;--surf:#182627;--ink:#E2EFEC;--mute:#93AEAB;--acc:#5DB8AD;--acc-ink:#0D1B1C;--soft:#223738;--warn:#E0A55C;--line:#294042;--ring:#3E8C84;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 18px 40px}
+h1{font:600 28px/1.15 Fraunces,Georgia,serif;margin:6px 0 4px}
+h2{font:600 20px/1.25 Fraunces,Georgia,serif;margin:0 0 10px}
+p{margin:0 0 12px}
+.sub{color:var(--mute);margin-bottom:18px}
+nav{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:22px}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:500 13.5px Figtree,sans-serif;padding:10px 2px;border-radius:10px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stage{display:flex;flex-direction:column;align-items:center;margin:8px 0 6px}
+.ringwrap{width:240px;height:240px;display:grid;place-items:center;position:relative}
+.ring{position:absolute;inset:20px;border-radius:50%;background:radial-gradient(circle at 50% 45%,var(--ring),var(--soft));opacity:.9}
+.ring.breathe{animation:br 10s ease-in-out infinite}
+@keyframes br{0%{transform:scale(.82)}40%{transform:scale(1.12)}100%{transform:scale(.82)}}
+@media (prefers-reduced-motion:reduce){.ring.breathe{animation:none}}
+.time{position:relative;font:600 46px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.prompt{min-height:56px;text-align:center;max-width:340px;color:var(--ink);margin:10px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1.5px solid var(--line);background:var(--surf);color:var(--ink);font:500 14.5px Figtree,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"],.chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.chip:disabled{opacity:.45;cursor:default}
+.btn{display:block;width:100%;border:0;background:var(--acc);color:var(--acc-ink);font:600 17px Figtree,sans-serif;padding:15px;border-radius:14px;cursor:pointer}
+.btn.ghost{background:none;color:var(--acc);border:1.5px solid var(--acc);margin-top:10px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;cursor:pointer;padding:8px 0}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.tips li{margin-bottom:6px}
+.tips{padding-left:20px;margin:0;color:var(--mute)}
+label.l{display:block;font-weight:600;margin:16px 0 8px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.rl{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font:600 30px/1.1 Fraunces,Georgia,serif;color:var(--acc)}
+.stat span{font-size:13px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
+.d{aspect-ratio:1;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}
+.d.free{background:var(--acc);border-color:var(--acc)}
+.d.slip{background:var(--warn);border-color:var(--warn)}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14.5px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--acc);min-width:6px}
+.bar em{font-style:normal;min-width:110px}
+.log{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.log:first-child{border-top:0}
+.log small{color:var(--mute);display:block}
+.tag{white-space:nowrap;font-weight:600;color:var(--acc)}
+.tag.s{color:var(--warn)}
+.note{color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:500;max-width:90%}
+[hidden]{display:none!important}
+.aff{background:var(--soft);border-color:var(--soft);text-align:center}
+.aff p{font:500 19px/1.4 Fraunces,Georgia,serif;margin:4px 0 2px}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:16px;resize:vertical}
+.tr{display:flex;gap:6px;align-items:flex-end;height:84px}
+.tc{flex:1;display:flex;gap:2px;align-items:flex-end}
+.tc i,.tc b{flex:1;border-radius:3px 3px 0 0}
+.tc i{background:var(--acc)}.tc b{background:var(--warn)}
+details.card summary{font-weight:600;cursor:pointer}
+details.card p{margin:10px 0 0;color:var(--mute)}
+.ck{display:flex;gap:10px;align-items:center;margin:8px 0}
+.ck input{width:20px;height:20px;accent-color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Calm Skin</h1>
+  <p class="sub">When an urge to pick shows up, give it a few minutes. Most urges rise, peak and fade on their own.</p>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" id="t-urge" aria-selected="true" data-tab="urge">Urge timer</button>
+    <button role="tab" id="t-log" aria-selected="false" data-tab="log">Log it</button>
+    <button role="tab" id="t-prog" aria-selected="false" data-tab="prog">Progress</button>
+    <button role="tab" id="t-skin" aria-selected="false" data-tab="skin">Skin</button>
+    <button role="tab" id="t-guide" aria-selected="false" data-tab="guide">Guide</button>
+  </nav>
+
+  <section id="urge">
+    <div class="card aff"><p id="affText"></p><button class="link" id="affBtn">Show another</button></div>
+    <div class="chips" id="durs" aria-label="Timer length"></div>
+    <div class="stage">
+      <div class="ringwrap"><div class="ring" id="ring"></div><div class="time" id="time">5:00</div></div>
+      <p class="prompt" id="prompt" aria-live="polite">Ready when you are. Press start and breathe along with the circle.</p>
+    </div>
+    <div id="runCtl">
+      <button class="btn" id="startBtn">Start urge timer</button>
+    </div>
+    <div id="doneCtl" hidden>
+      <p style="text-align:center;font-weight:600">Time’s up. How does the urge feel now?</p>
+      <button class="btn" id="easedBtn">It eased. Log it</button>
+      <button class="btn ghost" id="againBtn">Still strong. Another 5 minutes</button>
+      <div style="text-align:center"><button class="link" id="pickedBtn">I picked. Log it without judgment</button></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>While you wait</h2>
+      <ul class="tips">
+        <li>Press your palms together or clench your fists gently.</li>
+        <li>Squeeze a fidget toy or putty.</li>
+        <li>Put a pimple patch on the spot, then walk away from the mirror.</li>
+        <li>Wash your hands and apply moisturiser.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="log" hidden>
+    <h2>Log an urge</h2>
+    <p class="note">Takes 20 seconds. Patterns show up after a few entries.</p>
+    <label class="l">What happened?</label>
+    <div class="chips" id="fOutcome"></div>
+    <label class="l">Where were you?</label>
+    <div class="chips" id="fPlace"></div>
+    <label class="l">What set it off?</label>
+    <div class="chips" id="fTrigger"></div>
+    <label class="l" for="inten">How strong was the urge?</label>
+    <input type="range" id="inten" min="1" max="5" value="3">
+    <div class="rl"><span>Mild</span><span id="intenV">3</span><span>Very strong</span></div>
+    <div style="height:18px"></div>
+    <button class="btn" id="saveBtn">Save entry</button>
+  </section>
+
+  <section id="prog" hidden>
+    <div class="stats">
+      <div class="stat"><b id="sStreak">0</b><span>days without picking</span></div>
+      <div class="stat"><b id="sRode">0</b><span>urges ridden out</span></div>
+      <div class="stat"><b id="sAll">0</b><span>entries logged</span></div>
+    </div>
+    <div class="card">
+      <h2>Last 14 days</h2>
+      <div class="strip" id="strip" role="img" aria-label="Last 14 days. Green is a day without picking, amber is a day with picking."></div>
+      <p class="note" style="margin:10px 0 0">Green: no picking logged. Amber: picking logged. A slip doesn’t erase your progress, and the next urge is a fresh start.</p>
+    </div>
+    <div class="card" id="insights"></div>
+    <div class="card">
+      <h2>Recent entries</h2>
+      <div id="recent"></div>
+    </div>
+    <div style="text-align:center">
+      <button class="link" id="resetBtn">Clear all my data</button>
+      <div id="resetBox" hidden>
+        <p class="note">This deletes every entry on this device and can’t be undone.</p>
+        <button class="chip" id="resetYes">Yes, delete everything</button>
+        <button class="chip" id="resetNo">Keep my data</button>
+      </div>
+    </div>
+  </section>
+<section id="skin" hidden>
+    <h2>Skin and confidence journal</h2>
+    <p class="note">A kind, factual check-in. Skin changes slowly, and writing it down shows progress that a mirror hides.</p>
+    <label class="l" for="cRange">How confident do you feel today?</label>
+    <input type="range" id="cRange" min="1" max="5" value="3">
+    <div class="rl"><span>Low</span><span id="cV">3</span><span>High</span></div>
+    <label class="l" for="sRange">How calm does your skin feel?</label>
+    <input type="range" id="sRange" min="1" max="5" value="3">
+    <div class="rl"><span>Irritated</span><span id="sV">3</span><span>Calm</span></div>
+    <label class="l">What did you do for your skin?</label>
+    <div class="chips" id="jActs"></div>
+    <label class="l" for="jNote">A note (optional)</label>
+    <textarea id="jNote" rows="3" maxlength="400" placeholder="One thing that went well today"></textarea>
+    <button class="btn" id="jSave">Save check-in</button>
+    <div class="card" style="margin-top:18px"><h2>Trend</h2><div id="jChart"></div></div>
+    <div class="card"><h2>Check-ins</h2><div id="jList"></div></div>
+  </section>
+
+  <section id="guide" hidden>
+    <h2>Competing responses</h2>
+    <p class="note">A competing response is something you do for about a minute with the hands that want to pick, so picking becomes hard. Start at the first sign: spotting a bump, an itch, or your hand drifting toward your face. If the urge stays strong, pair it with the urge timer.</p>
+    <details class="card"><summary>Gentle fist clench</summary><p>Let your arms hang by your sides and clench both fists, firmly but not painfully. Hold for a minute, breathing slowly, until the urge fades.</p></details>
+    <details class="card"><summary>Palm press</summary><p>Press your palms together at chest height, elbows out. Push gently and hold for a minute.</p></details>
+    <details class="card"><summary>Keep your hands busy</summary><p>Squeeze putty, a stress ball or a smooth stone, or hold a mug or pen with both hands until the urge passes.</p></details>
+    <details class="card"><summary>Tuck your hands away</summary><p>Sit on your hands or put them in your pockets for a minute while you breathe.</p></details>
+    <details class="card"><summary>Slow hand care</summary><p>Wash your hands slowly, then massage in moisturiser. Your fingers stay busy and end up clean.</p></details>
+    <details class="card"><summary>Change the scene</summary><p>Leave the mirror, switch off the bright light, and go to another room. Drink some water or stretch.</p></details>
+    <div class="card"><h2>Make picking harder</h2><div id="gChk"></div></div>
+    <div class="card"><h2>If you slip</h2>
+      <ul class="tips"><li>Stop as soon as you notice. You don’t need to finish the job.</li><li>Rinse gently with water and cover the spot with a hydrocolloid patch.</li><li>Log it without judgment. A slip tells you about a trigger.</li><li>The next urge is a fresh start.</li></ul></div>
+    <p class="note">If picking has caused infection or heavy bleeding, or feels out of control, a dermatologist can treat the skin and a therapist trained in habit reversal training can help with the habit.</p>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+var KEY='calm-skin-v1';
+function dk(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
+var S=load()||{start:dk(new Date()),logs:[]};S.skin=S.skin||[];S.chk=S.chk||{};S.aff=S.aff||0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+save();
+var $=function(s){return document.querySelector(s)};
+var OUT=[['rode','I rode it out'],['part','I picked a little'],['picked','I picked']];
+var PLACES=['Bathroom mirror','Bedroom','Desk or work','Couch or TV','In bed','Somewhere else'];
+var TRIG=['Stress','Boredom','Spotted a bump','Tired','Worried about my looks','Idle hands'];
+var PROMPTS=['Breathe in slowly, then out even slower.','Urges rise and fall like waves. This one will pass.','Press your palms together for a few seconds.','Step away from the mirror and dim the light.','Gently clench your fists, then let them go.','You aren’t fighting yourself. You’re giving the urge time to pass.','Wash your hands, or put a patch on the spot.','Notice the urge without acting on it. It’s already smaller.'];
+var form={outcome:null,place:null,trigger:null};
+var dur=300,T={end:0,id:null,run:false};
+
+function chips(el,items,key,single){
+  var box=$(el);box.innerHTML='';
+  items.forEach(function(it){
+    var v=Array.isArray(it)?it[0]:it,t=Array.isArray(it)?it[1]:it;
+    var b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',form[key]===v);
+    b.onclick=function(){form[key]=form[key]===v?null:v;chips(el,items,key)};
+    box.appendChild(b);
+  });
+}
+function drawLog(){chips('#fOutcome',OUT,'outcome');chips('#fPlace',PLACES,'place');chips('#fTrigger',TRIG,'trigger')}
+
+function drawDurs(){
+  var box=$('#durs');box.innerHTML='';
+  [[120,'2 min'],[300,'5 min'],[600,'10 min']].forEach(function(d){
+    var b=document.createElement('button');b.className='chip';b.textContent=d[1];b.setAttribute('aria-pressed',dur===d[0]);b.disabled=T.run;
+    b.onclick=function(){dur=d[0];$('#time').textContent=fmt(dur);drawDurs()};
+    box.appendChild(b);
+  });
+}
+function fmt(s){var m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x}
+function tick(){
+  var left=Math.max(0,Math.round((T.end-Date.now())/1000)),el=dur-left;
+  $('#time').textContent=fmt(left);
+  $('#prompt').textContent=PROMPTS[Math.floor(el/30)%PROMPTS.length];
+  if(left<=0)finish();
+}
+function startT(){
+  T.run=true;T.end=Date.now()+dur*1000;
+  $('#ring').classList.add('breathe');$('#runCtl').hidden=false;$('#doneCtl').hidden=true;
+  $('#startBtn').textContent='Stop timer';drawDurs();tick();T.id=setInterval(tick,250);
+}
+function stopT(msg){
+  clearInterval(T.id);T.run=false;$('#ring').classList.remove('breathe');
+  $('#time').textContent=fmt(dur);$('#startBtn').textContent='Start urge timer';
+  if(msg)$('#prompt').textContent=msg;drawDurs();
+}
+function finish(){
+  stopT('You gave it time. Check in with how you feel.');
+  $('#runCtl').hidden=true;$('#doneCtl').hidden=false;
+}
+$('#startBtn').onclick=function(){if(T.run)stopT('Stopped. Start again whenever the urge returns.');else startT()};
+$('#againBtn').onclick=function(){dur=300;startT()};
+$('#easedBtn').onclick=function(){goLog('rode')};
+$('#pickedBtn').onclick=function(){goLog('picked')};
+
+function goLog(o){
+  form={outcome:o,place:null,trigger:null};$('#inten').value=3;$('#intenV').textContent='3';
+  $('#runCtl').hidden=false;$('#doneCtl').hidden=true;$('#prompt').textContent='Ready when you are. Press start and breathe along with the circle.';
+  show('log');
+}
+$('#inten').oninput=function(){$('#intenV').textContent=this.value};
+$('#saveBtn').onclick=function(){
+  if(!form.outcome){toast('Pick what happened first.');return}
+  S.logs.unshift({t:Date.now(),o:form.outcome,p:form.place,g:form.trigger,i:+$('#inten').value});
+  save();form={outcome:null,place:null,trigger:null};drawLog();
+  toast(S.logs[0].o==='rode'?'Saved. You rode that one out.':'Saved. Thanks for being honest. Next urge is a fresh start.');
+  show('prog');
+};
+
+function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.id);toast.id=setTimeout(function(){t.hidden=true},3200)}
+
+function lbl(o){return o==='rode'?'Rode it out':o==='part'?'Picked a little':'Picked'}
+function drawProg(){
+  var slips={};S.logs.forEach(function(l){if(l.o!=='rode')slips[dk(new Date(l.t))]=1});
+  var today=new Date(),streak=0,d=new Date();
+  while(dk(d)>=S.start&&!slips[dk(d)]){streak++;d.setDate(d.getDate()-1)}
+  var rode=S.logs.filter(function(l){return l.o==='rode'}).length;
+  $('#sStreak').textContent=streak;$('#sRode').textContent=rode;$('#sAll').textContent=S.logs.length;
+  var st=$('#strip');st.innerHTML='';
+  for(var k=13;k>=0;k--){
+    var x=new Date();x.setDate(today.getDate()-k);var key=dk(x),c=document.createElement('div');
+    c.className='d'+(key<S.start?'':slips[key]?' slip':' free');c.title=key;st.appendChild(c);
+  }
+  var ins=$('#insights');
+  if(S.logs.length<3){ins.innerHTML='<h2>Your patterns</h2><p class="note" style="margin:0">Log a few urges and your most common triggers and places will show up here.</p>';}
+  else{ins.innerHTML='<h2>Your patterns</h2><p class="note">What you do about the common ones is where the change happens.</p>'+bars('g','Triggers')+bars('p','Places')}
+  var r=$('#recent');
+  if(!S.logs.length){r.innerHTML='<p class="note" style="margin:0">Nothing logged yet. Your first entry will appear here.</p>'}
+  else r.innerHTML=S.logs.slice(0,8).map(function(l){
+    var dt=new Date(l.t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    return '<div class="log"><div>'+(l.g||'No trigger noted')+'<small>'+(l.p||'No place noted')+', strength '+l.i+' of 5<br>'+dt+'</small></div><div class="tag'+(l.o==='rode'?'':' s')+'">'+lbl(l.o)+'</div></div>';
+  }).join('');
+}
+function bars(key,title){
+  var c={};S.logs.forEach(function(l){if(l[key])c[l[key]]=(c[l[key]]||0)+1});
+  var arr=Object.keys(c).map(function(k){return[k,c[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,3);
+  if(!arr.length)return '';
+  var mx=arr[0][1];
+  return '<p style="font-weight:600;margin:12px 0 2px">'+title+'</p>'+arr.map(function(a){return '<div class="bar"><em>'+a[0]+'</em><i style="width:'+Math.round(a[1]/mx*100)+'px"></i><span>'+a[1]+'</span></div>'}).join('');
+}
+
+$('#resetBtn').onclick=function(){this.hidden=true;$('#resetBox').hidden=false};
+$('#resetNo').onclick=function(){$('#resetBox').hidden=true;$('#resetBtn').hidden=false};
+$('#resetYes').onclick=function(){S={start:dk(new Date()),logs:[],skin:[],chk:{},aff:0};save();$('#resetBox').hidden=true;$('#resetBtn').hidden=false;drawProg();toast('Data cleared.')};
+
+var AFF=['An urge is a feeling, not an instruction.','Every urge I ride out makes the next one a little easier.','A slip is information, not failure.','I am more than my skin.','Healing takes time, and I’m giving it time.','I’m learning a new habit, and learning takes practice.','I can feel the urge and still choose what I do next.','Being gentle with my skin is how I look after myself.','I’m allowed to be a work in progress.','My worth doesn’t depend on how my skin looks today.','I’m proud of myself for trying.','Calm hands, calm skin. One minute at a time.','I deserve the same kindness I’d give a friend.','Progress counts even when it’s quiet.'];
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function drawAff(){var n=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);$('#affText').textContent=AFF[(n+S.aff)%AFF.length]}
+$('#affBtn').onclick=function(){S.aff++;save();drawAff()};
+var ACTS=['Gentle cleanse','Moisturised','Used a patch','Sunscreen','Hands off today'],jActs=[];
+function drawActs(){var b=$('#jActs');b.innerHTML='';ACTS.forEach(function(a){var c=document.createElement('button'),on=jActs.indexOf(a)>-1;c.className='chip';c.textContent=a;c.setAttribute('aria-pressed',on);c.onclick=function(){if(on)jActs.splice(jActs.indexOf(a),1);else jActs.push(a);drawActs()};b.appendChild(c)})}
+$('#cRange').oninput=function(){$('#cV').textContent=this.value};
+$('#sRange').oninput=function(){$('#sV').textContent=this.value};
+$('#jSave').onclick=function(){S.skin.unshift({t:Date.now(),c:+$('#cRange').value,s:+$('#sRange').value,a:jActs.slice(),n:$('#jNote').value.trim()});save();jActs=[];$('#jNote').value='';drawActs();drawSkin();toast('Check-in saved.')};
+function drawSkin(){
+  var e=S.skin.slice(0,12).reverse();
+  $('#jChart').innerHTML=e.length<2?'<p class="note" style="margin:0">Save two or more check-ins to see your trend.</p>':'<div class="tr">'+e.map(function(x){return '<div class="tc"><i style="height:'+x.c*16+'px"></i><b style="height:'+x.s*16+'px"></b></div>'}).join('')+'</div><p class="note" style="margin:8px 0 0">Teal: confidence. Amber: skin calm. Each pair is one check-in, oldest on the left.</p>';
+  $('#jList').innerHTML=S.skin.length?S.skin.slice(0,10).map(function(x){var dt=new Date(x.t).toLocaleDateString(undefined,{day:'numeric',month:'short'});return '<div class="log"><div>'+(x.n?esc(x.n):'No note')+'<small>'+(x.a.length?esc(x.a.join(', ')):'No skin care noted')+'</small></div><div class="tag" style="text-align:right">'+dt+'<small>Confidence '+x.c+', skin '+x.s+'</small></div></div>'}).join(''):'<p class="note" style="margin:0">Your first check-in will appear here.</p>';
+}
+var CHK=['Keep nails short and smooth','Dim the bathroom light','Remove the magnifying mirror','Limit mirror time to 2 minutes','Keep pimple patches where you usually pick','Keep a fidget item within reach','Wear sleeves or leggings during risky times'];
+function drawChk(){var b=$('#gChk');b.innerHTML='';CHK.forEach(function(t,i){var l=document.createElement('label'),c=document.createElement('input');l.className='ck';c.type='checkbox';c.checked=!!S.chk[i];c.onchange=function(){S.chk[i]=c.checked;save()};l.appendChild(c);l.appendChild(document.createTextNode(t));b.appendChild(l)})}
+function show(n){
+  ['urge','log','prog','skin','guide'].forEach(function(s){$('#'+s).hidden=s!==n;$('#t-'+s).setAttribute('aria-selected',s===n)});
+  if(n==='log')drawLog();if(n==='prog')drawProg();if(n==='skin')drawSkin();if(n==='guide')drawChk();window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){show(b.dataset.tab)}});
+drawDurs();drawLog();drawAff();drawActs();$('#time').textContent=fmt(dur);
+})();
+</script>
+</body>
+</html>
